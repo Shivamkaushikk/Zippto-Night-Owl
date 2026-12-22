@@ -1,0 +1,7 @@
+step,issue,rows_affected,fix,rows_before,rows_after
+1,"Timestamps in UTC (legacy_pos, ...Z)",102224,Convert UTC to IST (+5:30) before hour/date logic,340249,340249
+2,City spelling variants (13 -> 4 cities),102359,trim + lower + map to 4 cities; matches store city,340249,340249
+3,Duplicate order_id rows,3702,"Keep one row per order_id, after the UTC fix",340249,336547
+4,Test orders (is_test / C_TEST_QA / T-ids),900,Drop,336547,335647
+5,Refunds stored as negative rows,10005,"Separate table, sign flipped, linked to parent order",335647,325642
+6,Cancelled orders,8661,Excluded from delivered-order metrics,325642,316981

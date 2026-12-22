@@ -1,0 +1,36 @@
+question,answer,query
+Q1 delivered orders after cleaning (16 weeks)," delivered_orders
+           316981",SELECT count(*) AS delivered_orders FROM orders_clean
+Q2 net GMV by city since launch (ranked),"     city     net_gmv  rnk
+Bengaluru 32123771.74    1
+   Mumbai 29164027.49    2
+ Gurugram 17017372.66    3
+Hyderabad 16815852.52    4","SELECT city, round(sum(gmv) - sum(refund_amount), 2) AS net_gmv, rank() OVER (ORDER BY sum(gmv) - sum(refund_amount) DESC) AS rnk FROM orders_enriched WHERE since_launch GROUP BY city ORDER BY net_gmv DESC"
+Q3 night share of orders since launch (%)," night_share_pct
+           16.89","SELECT round(100.0 * avg(CASE WHEN is_night THEN 1 ELSE 0 END), 2) AS night_share_pct FROM orders_clean WHERE since_launch"
+Q4 AOV night vs day since launch,"segment    aov
+  Night 475.08
+    Day 575.30","SELECT CASE WHEN is_night THEN 'Night' ELSE 'Day' END AS segment, round(avg(gmv), 2) AS aov FROM orders_clean WHERE since_launch GROUP BY 1"
+Q5 on-time % night vs day since launch,"segment  on_time_pct
+    Day        66.58
+  Night        80.31","SELECT CASE WHEN is_night THEN 'Night' ELSE 'Day' END AS segment, round(100.0 * avg(CASE WHEN on_time THEN 1 ELSE 0 END), 2) AS on_time_pct FROM orders_clean WHERE since_launch GROUP BY 1"
+Q6 contribution margin per order night vs day since launch,"segment  orders  cm_per_order
+  Night   29343        -21.52
+    Day  144383         97.17","SELECT 'Night' AS segment, count(*) AS orders, round((sum(cm_before_store) - (SELECT count(*) FROM stores WHERE night_enabled) * 2300.0 * (SELECT n_nights FROM launch_days)) / count(*), 2) AS cm_per_order FROM margin_base WHERE is_night UNION ALL SELECT 'Day', count(*), round(sum(cm_before_store) / count(*), 2) FROM margin_base WHERE NOT is_night"
+Q7 city with most negative CM per night order,"     city  night_orders  cm_per_night_order
+Hyderabad          5061              -52.14
+ Gurugram          5239              -50.65
+   Mumbai          8973               -9.41
+Bengaluru         10070               -1.77","SELECT b.city, count(*) AS night_orders, round((sum(b.cm_before_store) - (SELECT count(*) FROM stores s WHERE s.night_enabled AND s.city = b.city) * 2300.0 * (SELECT n_nights FROM launch_days)) / count(*), 2) AS cm_per_night_order FROM margin_base b WHERE b.is_night GROUP BY b.city ORDER BY cm_per_night_order ASC"
+Q8 night repeat rate (% with 2+ night orders)," night_repeat_pct  night_customers
+            85.72             8968","WITH per_cust AS (SELECT customer_id, count(*) AS n FROM orders_clean WHERE is_night AND since_launch GROUP BY customer_id) SELECT round(100.0 * avg(CASE WHEN n >= 2 THEN 1 ELSE 0 END), 2) AS night_repeat_pct, count(*) AS night_customers FROM per_cust"
+Q9 refund rate (refunded GMV / GMV) night vs day,"segment  refund_rate_pct
+  Night             2.72
+    Day             1.81","SELECT CASE WHEN is_night THEN 'Night' ELSE 'Day' END AS segment, round(100.0 * sum(refund_amount) / sum(gmv), 2) AS refund_rate_pct FROM orders_enriched WHERE since_launch GROUP BY 1"
+Q10 duplicate order rows removed," duplicates_removed
+               3702",SELECT (SELECT count(*) FROM orders_std) - (SELECT count(*) FROM orders_dedup) AS duplicates_removed
+Q11 raw rows with UTC timestamps," utc_rows
+   102224",SELECT count(*) AS utc_rows FROM raw_orders WHERE created_at LIKE '%Z'
+"Q12 night orders per assigned user, free vs control, lift","experiment_group  users  night_orders  orders_per_user  lift_pct_vs_control
+         control  20902         13589           0.6501                 0.00
+   free_delivery  21098         15754           0.7467                14.85","WITH users AS (SELECT experiment_group, count(*) AS users FROM assignment GROUP BY 1), night AS (SELECT experiment_group, count(*) AS night_orders FROM orders_clean WHERE is_night AND since_launch GROUP BY 1), r AS (SELECT u.experiment_group, u.users, n.night_orders, n.night_orders * 1.0 / u.users AS opu FROM users u JOIN night n USING (experiment_group)) SELECT experiment_group, users, night_orders, round(opu, 4) AS orders_per_user, round(100 * (opu / (SELECT opu FROM r WHERE experiment_group = 'control') - 1), 2) AS lift_pct_vs_control FROM r ORDER BY experiment_group"
