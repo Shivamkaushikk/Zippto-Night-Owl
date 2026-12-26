@@ -4,8 +4,8 @@ A data analysis of Zippto's midnight to 4 AM delivery launch: data cleaning, uni
 
 | | |
 |---|---|
-| **Detailed report (PDF)** | [`report/report.pdf`](report/report.pdf) · source: [`report/report.md`](report/report.md) |
-| **One-page CFO memo (PDF)** | [`report/cfo_memo.pdf`](report/cfo_memo.pdf) · source: [`report/cfo_memo.md`](report/cfo_memo.md) |
+| **Detailed report (PDF)** | [`report/Zippto_Night_Owl_Final_Report.pdf`](report/Zippto_Night_Owl_Final_Report.pdf) · source: [`report/report.md`](report/report.md) |
+| **One-page CFO memo (PDF)** | [`report/Zippto_Night_Owl_CFO_Memo.pdf`](report/Zippto_Night_Owl_CFO_Memo.pdf) · source: [`report/cfo_memo.md`](report/cfo_memo.md) |
 | **Live dashboard** | https://zippto-night-owl-5.streamlit.app |
 | **Repository** | https://github.com/Shivamkaushikk/Zippto-Night-Owl |
 | **Author** | Shivam Kaushik |
@@ -86,7 +86,7 @@ margin      = net revenue - rider cost (Rs 58 at 00-04, Rs 42 at 04-06 and 22-24
 | Gurugram | 5,239 | ₹98 | 23.4 | −₹50.65 |
 | Hyderabad | 5,061 | ₹102 | 22.6 | −₹52.14 |
 
-Margin by hour band and city: [`outputs/margin_by_band_city.csv`](outputs/margin_by_band_city.csv). The 12 business questions with the query behind each answer: [`outputs/answer_table.csv`](outputs/answer_table.csv) and Appendix A of the [report](report/report.pdf).
+Margin by hour band and city: [`outputs/margin_by_band_city.csv`](outputs/margin_by_band_city.csv). The 12 business questions with the query behind each answer: [`outputs/answer_table.csv`](outputs/answer_table.csv) and Appendix A of the [report](report/Zippto_Night_Owl_Final_Report.pdf).
 
 ## 7. Experiment
 
@@ -159,7 +159,7 @@ Zippto-Night-Owl/
 │   └── 05_forecast.ipynb            4-week night demand forecast and backtest
 ├── outputs/                         CSV results from the notebooks (and the forecast chart)
 ├── scripts/validate_outputs.py      Rebuilds everything from raw data and checks 30 figures
-├── report/                          report.pdf, cfo_memo.pdf and their Markdown sources
+├── report/                          Zippto_Night_Owl_Final_Report.pdf, Zippto_Night_Owl_CFO_Memo.pdf and their Markdown sources
 ├── docs/dashboard_preview.png
 ├── requirements.txt                 Dashboard packages (used by Streamlit Cloud)
 └── requirements-analysis.txt        Extra packages for notebooks and validation
@@ -189,7 +189,7 @@ If you only want the dashboard, `pip install -r requirements.txt` is enough.
 
 ## 12. Use of AI
 
-Claude was used to draft SQL, notebook and dashboard code and report text. Every query was run on the real data and the results were reconciled by independent routes (cleaning totals against question 1, city margins against the overall margin, experiment effects recalculated separately, dashboard against SQL, and `scripts/validate_outputs.py`). Real mistakes caught along the way: an invalid `SELECT * REPLACE` query for question 6, a query that assumed a column the margin view does not have, a setup file that mixed table creation with a result query, and out-of-date memo text. The full account is in section 8 of the [report](report/report.pdf).
+Claude was used to draft SQL, notebook and dashboard code and report text. Every query was run on the real data and the results were reconciled by independent routes (cleaning totals against question 1, city margins against the overall margin, experiment effects recalculated separately, dashboard against SQL, and `scripts/validate_outputs.py`). Real mistakes caught along the way: an invalid `SELECT * REPLACE` query for question 6, a query that assumed a column the margin view does not have, a setup file that mixed table creation with a result query, and out-of-date memo text. The full account is in section 8 of the [report](report/Zippto_Night_Owl_Final_Report.pdf).
 
 ## 13. Limitations
 

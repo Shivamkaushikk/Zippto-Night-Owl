@@ -95,7 +95,14 @@ All answers use cleaned, delivered orders. The exact query behind each answer is
 | 11 | Raw rows with UTC timestamps | **102,224** | A11 |
 | 12 | Night orders per assigned user, free delivery vs control | Free **0.7467**, control **0.6501**, lift **+14.85%** | A12 |
 
-**Note on question 5.** Night looks better on this measure only because the promise is different: night orders promise 15 minutes and day orders promise 10. Night deliveries are actually slower, at 12.5 minutes on average against 9.1 minutes for day. Against the same 15-minute promise, 96.8% of day orders and 80.3% of night orders would be on time.
+**Note on question 5: night delivery is not faster.** Night shows the higher on-time rate only because its promise is looser (15 minutes, against 10 for day). Measured in minutes, day orders are faster.
+
+| | Delivery promise | Average delivery time | On time against own promise | On time against a common 15-minute promise |
+|---|---|---|---|---|
+| Night | 15 min | 12.5 min | **80.31%** | 80.3% |
+| Day | 10 min | 9.1 min | **66.58%** | 96.8% |
+
+Judged against the same 15 minutes, day orders are on time 16.5 points more often than night orders, and they arrive about 3.4 minutes sooner. The answer to question 5 is therefore reported as asked, but it should not be read as a night service advantage. This matters for the store-closure pilot in section 6, because fewer night stores could make night delivery slower still.
 
 ## 5. Experiment readout (M4)
 
@@ -160,7 +167,7 @@ A assumes every customer orders like the control group. B assumes every customer
 
 *Backtest.* The last 14 days were hidden and forecast. The 14-day total was within 0.4% to 3.6% of actual in each city, compared with 1.5% to 4.1% when simply repeating the previous week. By city the model's total error was Bengaluru 0.4%, Mumbai 1.2%, Hyderabad 1.4% and Gurugram 3.6%, against 1.5%, 2.5%, 4.1% and 2.1% for repeating last week. Day-by-day errors were similar for both methods. Demand is steady, so a simple model is enough. Limits: only 8 weeks of night history, and the forecast assumes the current offer and store set-up continue. It does not include holidays or weather.
 
-*Not built:* the optional "ask the data" chat interface.
+*Built:* the optional "ask the data" chat, now the fifth dashboard tab. It is described in section 10.
 
 ## 8. Use of AI (M7)
 
@@ -173,6 +180,7 @@ A assumes every customer orders like the control group. B assumes every customer
 3. The experiment results were recalculated with separate code and matched to the stored values.
 4. The dashboard was compared with the SQL answers under three filter settings (all data, night only, and Hyderabad at night). It matched in each case.
 5. `scripts/validate_outputs.py` rebuilds everything from the raw files and checks 30 published figures. All 30 pass.
+6. The Ask the Data tab has its own tests (`tests/test_ask_data.py`, 21 tests). They compare its answers with the validated figures and try destructive inputs. All pass.
 
 **Where the AI was wrong (real examples from this project).**
 
@@ -196,7 +204,23 @@ These errors were noticed because the database rejected them or because totals d
 - **Many metrics.** Four metrics were tested. The two that matter (orders and margin) have p-values far below 0.001, so they survive any correction. Conversion and AOV are not significant and are not used to support any conclusion.
 - **Spillover.** Riders are shared between groups, so a small spillover between groups is possible.
 
-## 10. Reproducing the work
+## 10. The dashboard (M5)
+
+The Streamlit dashboard ([live link](https://zippto-night-owl-5.streamlit.app), code in `app/dashboard.py`) has five tabs and tells the same story as this report.
+
+- **Headline cards:** orders, net GMV, AOV, margin per order, repeat rate and on-time %. They follow the sidebar filters, which cover city, hour band, week and experiment group.
+- **Overview:** weekly trends. **Unit economics:** the GMV-to-margin waterfall and margin by hour band and city. **Experiment:** free delivery against control, weekly lift and confidence intervals. **Drill-down:** hour of day, store table, order rows and a CSV download.
+- **Ask the Data:** a chat box for business questions in plain English, for example "Which city is losing the most money at night?".
+
+**What Ask the Data does, and does not do.** The question is matched by fixed rules to one of 24 approved question templates. The template's read-only SQL then runs on the same cleaned orders and the same validated output files used in this report, so its numbers match the answers above. It shows a short explanation, a table (with CSV download), a chart where useful and the exact SQL used. It follows simple follow-ups such as "and for Mumbai?".
+
+- It does **not** write SQL from the question, and text typed into the chat is never run as SQL. Typed SQL such as `DROP TABLE orders` is refused.
+- It uses **no AI model and no API key**, so it cannot invent a number. A question outside the templates (for example, about riders or competitors) gets a clear "not available in this dataset" reply with examples of what can be asked.
+- Each template's SQL is checked before it runs (one SELECT, approved tables and functions, parameters instead of text pasting, a row limit and a 10-second timeout) and runs on an in-memory copy of the data with file access switched off. The source files are never changed.
+- It answers over all cities since launch and ignores the sidebar filters.
+- 21 automated tests (`tests/test_ask_data.py`) check the six suggested questions against the figures in this report and check that 21 destructive or invalid SQL inputs are blocked and the order count stays at 316,981.
+
+## 11. Reproducing the work
 
 Raw files in `data/raw/` → `sql/01_clean.sql` → notebooks `01` to `05` → `outputs/` → `app/dashboard.py`. Run `python scripts/validate_outputs.py` to rebuild and check the key figures. The DuckDB database is built locally and is not stored in the repository. Full steps are in `README.md`.
 
