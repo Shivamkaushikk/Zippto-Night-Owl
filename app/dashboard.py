@@ -134,7 +134,7 @@ if {"Night", "Day"} <= set(seg.index):
                 f'Night is {100 * seg.loc["Night", "orders"] / seg.orders.sum():.1f}% of orders.</div>',
                 unsafe_allow_html=True)
 
-t1, t2, t3, t4 = st.tabs(["Overview", "Unit economics", "Experiment", "Drill-down"])
+t1, t2, t3, t4, t5 = st.tabs(["Overview", "Unit economics", "Experiment", "Drill-down", "Ask the Data"])
 
 # ================= Overview =================
 with t1:
@@ -268,6 +268,11 @@ with t4:
     with st.expander("Order-level rows (first 500)"):
         st.dataframe(d.drop(columns=["cm", "band"]).head(500), hide_index=True, width="stretch")
         st.download_button("Download filtered data (CSV)", d.to_csv(index=False), "filtered_orders.csv")
+
+# ================= Ask the Data =================
+with t5:
+    import ask_data
+    ask_data.render(ROOT, style, COL)
 
 st.caption("Source: Zippto Night Owl dataset, cleaned (UTC→IST, duplicates, tests, refunds). "
            "Costs from cost_sheet.json and cost_rider_by_hour.csv.")

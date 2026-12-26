@@ -121,7 +121,7 @@ Over 8 weeks: actual −₹6.31 lakh, scenario A −₹3.68 lakh, scenario B −
 |---|---|---|
 | Do night customers order more by day? | Done, [`04_bonus.ipynb`](notebooks/04_bonus.ipynb) | No sign of it. Night customers: 3.454 → 3.439 day orders each after launch. Experiment: +0.033 (95% CI −0.026 to +0.091, p = 0.275) |
 | 4-week night demand forecast | Done, [`05_forecast.ipynb`](notebooks/05_forecast.ipynb) | About 3,500 night orders a week (range widening from ±215 to ±430). Backtest on the last 14 days: total error 0.4% to 3.6% by city |
-| "Ask the data" chat | Not built (optional) | |
+| "Ask the data" chat | Done | Fifth dashboard tab. Plain-English questions are matched to approved read-only query templates (no AI model, no API key), so every number comes from the project data. See "Ask the Data" below. |
 
 ## 9. Dashboard
 
@@ -129,7 +129,7 @@ Live: https://zippto-night-owl-5.streamlit.app
 
 - **KPIs:** orders, net GMV, AOV, margin per order, repeat rate, on-time %.
 - **Filters:** city, hour band, week, experiment group.
-- **Tabs:** Overview (weekly trends), Unit economics (GMV-to-margin waterfall, margin by hour band and city), Experiment (free delivery vs control, weekly lift, confidence intervals), Drill-down (hour of day, store table, order rows, CSV download).
+- **Tabs:** Overview (weekly trends), Unit economics (GMV-to-margin waterfall, margin by hour band and city), Experiment (free delivery vs control, weekly lift, confidence intervals), Drill-down (hour of day, store table, order rows, CSV download), Ask the Data (chat).
 - **The Experiment tab deliberately ignores the city and hour-band filters.** The test compares all assigned customers, so slicing by city or hour would break the comparison. The page says so.
 - The dashboard numbers were checked against the SQL answers (all data, night only, Hyderabad at night).
 
@@ -138,6 +138,10 @@ Live: https://zippto-night-owl-5.streamlit.app
 ```
 Zippto-Night-Owl/
 ├── app/dashboard.py                 Streamlit dashboard
+├── app/ask_data.py                  Ask the Data chat tab (UI)
+├── app/ask_data_engine.py           Question router and approved query templates
+├── app/safe_sql.py                  Read-only SQL guard (validator and locked-down DuckDB)
+├── tests/test_ask_data.py           Chat tests (numbers, unsupported questions, SQL attacks)
 ├── .streamlit/config.toml           Dark theme
 ├── data/
 │   ├── raw/                         Original dataset (9 files)
@@ -176,6 +180,7 @@ python -m venv .venv
 pip install -r requirements-analysis.txt      # notebooks and validation (includes the dashboard packages)
 python scripts/validate_outputs.py            # rebuilds from raw data and checks 30 figures
 python -m streamlit run app/dashboard.py      # opens http://localhost:8501
+python -m unittest tests.test_ask_data -v     # Ask the Data tests
 ```
 
 To run the notebooks, open the `notebooks/` folder in VS Code or Jupyter and run `01` to `05` in order. They create a local `notebooks/zippto.db` (ignored by git). DuckDB lets only one connection open a database file at a time, so run one notebook at a time and restart the kernel before opening another.
@@ -192,3 +197,12 @@ Claude was used to draft SQL, notebook and dashboard code and report text. Every
 - Margin follows the brief and does not deduct refunds. Refunded GMV is ₹12.92 per night order and ₹10.42 per day order.
 - The store-closure estimate assumes the remaining stores can handle the volume. Capacity is not in the data.
 - The forecast assumes the current offer and store set-up continue, and has no holiday or weather effects.
+
+## Ask the Data (chat tab)
+
+Type a question such as "Which city is losing the most money at night?" in the fifth tab. The app matches it to one of about 25 approved question templates, runs that template's read-only SQL on the same cleaned data as the other tabs, and shows the answer, a table (with CSV download) and a chart where useful. "How this was calculated" shows the exact SQL.
+
+- **No API key needed.** There is no AI model in the loop, so it cannot invent numbers and works offline. Nothing secret is stored anywhere.
+- **Safe by design.** Chat text is never run as SQL. Templates pass a validator (single SELECT, approved tables and functions only, no comments, parameters instead of string building, row limit, 10 s timeout) and run on an in-memory DuckDB with file access and settings changes switched off. The source files are only ever read.
+- **Unsupported questions** get a clear "not available in this dataset" reply with examples. Follow-ups like "and for Mumbai?" work within a session.
+- The tab answers over all cities since launch; the sidebar filters do not apply to it.
