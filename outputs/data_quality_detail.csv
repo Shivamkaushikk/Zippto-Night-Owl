@@ -1,0 +1,16 @@
+measure,value
+raw rows flagged as test (any copy),917
+unique test order ids,900
+test rows that were duplicate copies (removed in the dedupe step),17
+test rows removed in the test step,900
+duplicate groups,3702
+largest group size,2
+duplicate groups with one UTC copy and one IST copy,1547
+duplicate groups whose IST time differs between copies after the UTC fix,0
+distinct raw city spellings,13
+rows whose city text changed,102359
+refund rows with a positive amount (should be 0),0
+refund hours after parent order (min),6
+refund hours after parent order (max),6
+night orders before launch (should be 0),0
+night orders in stores without night service (should be 0),0

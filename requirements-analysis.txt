@@ -1,0 +1,9 @@
+# Extra packages for the notebooks and scripts/validate_outputs.py
+# (the dashboard itself only needs requirements.txt)
+-r requirements.txt
+duckdb
+numpy
+scipy
+statsmodels
+ipykernel
+nbformat

@@ -14,12 +14,14 @@ COL = {"Day": "#0ea5e9", "Night": "#a855f7",                      # day = sky bl
        "control": "#6366f1", "free_delivery": "#10b09f"}          # experiment groups
 BG, CARD, BORDER = "#0b0f1a", "#121829", "#222c48"
 INK, MUTED, GRID, AXIS = "#e6e9f2", "#9aa4bf", "#1b2440", "#2e3a5f"
-USERS = {"control": 20902, "free_delivery": 21098}                # assigned users (experiment_assignment.csv)
+# assigned users per group, read from the raw assignment file (so it never goes out of sync with the data)
+USERS = (pd.read_csv(ROOT / "data" / "raw" / "experiment_assignment.csv")
+         .experiment_group.value_counts().to_dict())
 
 # ---------- page styling (responsive) ----------
 st.markdown(f"""
 <style>
-[data-testid="stDecoration"], [data-testid="stToolbarActions"], #MainMenu, footer {{visibility: hidden; height: 0;}}
+[data-testid="stDecoration"], [data-testid="stToolbarActions"], [data-testid="stAppDeployButton"], .stDeployButton, #MainMenu, footer {{visibility: hidden; height: 0;}}
 header[data-testid="stHeader"] {{background: transparent;}}
 .stApp {{background: radial-gradient(1200px 500px at 10% -10%, #1a1f4d 0%, {BG} 55%);}}
 .block-container {{padding: 1.2rem 1.4rem 2rem 1.4rem; max-width: 1400px;}}
