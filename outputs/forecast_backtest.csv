@@ -1,0 +1,5 @@
+city,model_total_err%,naive_total_err%,model_daily_MAPE,naive_daily_MAPE
+Bengaluru,0.4,1.5,6.0,6.3
+Gurugram,3.6,2.1,7.8,7.6
+Hyderabad,1.4,4.1,7.2,9.5
+Mumbai,1.2,2.5,10.5,9.1
